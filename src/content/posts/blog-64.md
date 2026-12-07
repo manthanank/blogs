@@ -310,7 +310,7 @@ async function main() {
   console.error("MySQL Task Manager MCP Server running on stdio");
 }
 
-main().catch((error) => {
+main().catch(error => {
   console.error("Fatal error running MCP server:", error);
   process.exit(1);
 });
@@ -358,9 +358,9 @@ Once the Inspector confirms everything works, add your server to any MCP-compati
 
 Now you can ask your assistant things like:
 
-- *"Show me all in-progress tasks."*
-- *"Create a task to write unit tests for the auth service."*
-- *"Mark task #2 as done."*
+- _"Show me all in-progress tasks."_
+- _"Create a task to write unit tests for the auth service."_
+- _"Mark task #2 as done."_
 
 ---
 
