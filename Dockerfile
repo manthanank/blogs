@@ -13,5 +13,5 @@ RUN pnpm run build
 
 # Runtime stage for serving the application
 FROM nginx:mainline-alpine-slim AS runtime
-COPY --from=base /app/dist /usr/share/nginx/html
+COPY --from=base /app/dist /usr/share/nginx/html/blogs
 EXPOSE 80

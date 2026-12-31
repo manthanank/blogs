@@ -255,6 +255,7 @@ const relatedPosts = posts
 
 <script is:inline data-astro-rerun>
   function createProgressBar() {
+    if (document.querySelector(".progress-container")) return;
     const progressContainer = document.createElement("div");
     progressContainer.className =
       "progress-container fixed top-0 z-10 h-1 w-full bg-background";
@@ -269,28 +270,29 @@ const relatedPosts = posts
   createProgressBar();
 
   function updateScrollProgress() {
+    if (window.__scrollProgressBound) return;
+    window.__scrollProgressBound = true;
     document.addEventListener("scroll", () => {
       const winScroll =
         document.body.scrollTop || document.documentElement.scrollTop;
       const height =
         document.documentElement.scrollHeight -
         document.documentElement.clientHeight;
-      const scrolled = (winScroll / height) * 100;
-      if (document) {
-        const myBar = document.getElementById("myBar");
-        if (myBar) {
-          myBar.style.width = scrolled + "%";
-        }
+      const scrolled = height > 0 ? Math.min(100, Math.max(0, (winScroll / height) * 100)) : 0;
+      const myBar = document.getElementById("myBar");
+      if (myBar) {
+        myBar.style.width = scrolled + "%";
       }
-    });
+    }, { passive: true });
   }
   updateScrollProgress();
 
   function addHeadingLinks() {
     const headings = Array.from(
-      document.querySelectorAll("h2, h3, h4, h5, h6")
+      document.querySelectorAll("#article h2, #article h3, #article h4, #article h5, #article h6")
     );
     for (const heading of headings) {
+      if (!heading.id || heading.querySelector(".heading-link")) continue;
       heading.classList.add("group");
       const link = document.createElement("a");
       link.className =
@@ -484,11 +486,13 @@ const relatedPosts = posts
               t[1].clientX - t[0].clientX,
               t[1].clientY - t[0].clientY
             );
-            currentScale = Math.min(
-              4,
-              Math.max(1, initialScale * (dist / initialDist))
-            );
-            applyTransform();
+            if (initialDist > 0) {
+              currentScale = Math.min(
+                4,
+                Math.max(1, initialScale * (dist / initialDist))
+              );
+              applyTransform();
+            }
           } else if (t.length === 1) {
             if (currentScale > 1) {
               e.preventDefault();
@@ -615,15 +619,21 @@ const relatedPosts = posts
     document.addEventListener("astro:before-swap", () =>
       window.__closeLightbox?.()
     );
+    document.addEventListener("astro:after-swap", () =>
+      window.scrollTo({ left: 0, top: 0, behavior: "instant" })
+    );
   }
-
-  document.addEventListener("astro:after-swap", () =>
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
-  );
 </script>
 
 <script>
+  let activeScrollSpyObserver: IntersectionObserver | null = null;
+
   function setupScrollSpy() {
+    if (activeScrollSpyObserver) {
+      activeScrollSpyObserver.disconnect();
+      activeScrollSpyObserver = null;
+    }
+
     const tocLinks = document.querySelectorAll(".toc-link");
     const headings = Array.from(
       document.querySelectorAll("article h2, article h3")
@@ -670,6 +680,7 @@ const relatedPosts = posts
       }
     }, observerOptions);
 
+    activeScrollSpyObserver = observer;
     headings.forEach(h => observer.observe(h));
   }
 

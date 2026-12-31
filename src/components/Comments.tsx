@@ -12,13 +12,18 @@ export default function Comments({
   darkTheme = "dark",
 }: CommentsProps) {
   const [theme, setTheme] = useState(() => {
-    const currentTheme = localStorage.getItem("theme");
+    try {
+      const currentTheme = localStorage.getItem("theme");
+      if (currentTheme) return currentTheme;
+    } catch {
+      // Ignore storage access errors in restricted browsing contexts
+    }
     const browserTheme = window.matchMedia("(prefers-color-scheme: dark)")
       .matches
       ? "dark"
       : "light";
 
-    return currentTheme || browserTheme;
+    return browserTheme;
   });
 
   useEffect(() => {
